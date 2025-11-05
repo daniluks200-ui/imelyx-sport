@@ -1,0 +1,639 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1e3a8a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TimelyX">
+    <title>TimelyX Sport</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .install-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            transform: translateY(100%);
+            transition: transform 0.3s ease-out;
+        }
+        .install-banner.show {
+            transform: translateY(0);
+        }
+        * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        input, textarea {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        button {
+            -webkit-tap-highlight-color: transparent;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 p-4">
+    
+    <!-- iOS Install Banner -->
+    <div id="iosInstallBanner" class="install-banner">
+        <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4 shadow-2xl">
+            <div class="max-w-md mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="text-3xl">🏋️</div>
+                    <div>
+                        <div class="font-bold text-sm">Встановіть TimelyX Sport</div>
+                        <div class="text-xs opacity-90">Натисніть <svg class="inline w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6c-1.11 0-2-.9-2-2V10c0-1.11.89-2 2-2h3v2H6v11h12V10h-3V8h3c1.1 0 2 .89 2 2z"/></svg> і "Додати на екран"</div>
+                    </div>
+                </div>
+                <button onclick="closeInstallBanner()" class="text-white opacity-70 hover:opacity-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Android Install Banner -->
+    <div id="androidInstallBanner" class="install-banner">
+        <div class="bg-white text-gray-900 p-4 shadow-2xl border-t-4 border-blue-500">
+            <div class="max-w-md mx-auto">
+                <button onclick="closeInstallBanner()" class="float-right text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="text-4xl">🏋️</div>
+                    <div>
+                        <div class="font-bold">TimelyX Sport</div>
+                        <div class="text-sm text-gray-600">Встановіть для швидкого доступу</div>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="installPWA()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition">
+                        Встановити
+                    </button>
+                    <button onclick="closeInstallBanner()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-lg font-semibold transition">
+                        Не зараз
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="alarmSound" loop>
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSpxw/DZjT8JEluz6+yhUhEMTKXh8bllHQU2jdXzzn0vBSp7yfHdlUIMGGS66OyjUhEKQ5zd8sFuIwUpcsLw2Ys+CRJYsuvsoVIRDEul4fG5ZR0FNo3V885+LAAAAAAAAA==" type="audio/wav">
+    </audio>
+
+    <div class="max-w-md mx-auto pb-20">
+        <!-- Main Card -->
+        <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-3xl p-6 mb-4 text-white shadow-2xl">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-3xl font-bold">TimelyX Sport</h1>
+                <div class="relative">
+                    <button onclick="toggleMenu()" class="p-2 hover:bg-white hover:bg-opacity-10 rounded-lg transition">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="5" r="2"/>
+                            <circle cx="12" cy="12" r="2"/>
+                            <circle cx="12" cy="19" r="2"/>
+                        </svg>
+                    </button>
+                    <div id="menuDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white text-gray-900 rounded-xl shadow-2xl overflow-hidden z-50">
+                        <button onclick="showInstallHelp()" class="w-full text-left px-4 py-3 hover:bg-gray-100 flex items-center gap-3">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
+                            <span>Як встановити</span>
+                        </button>
+                        <button onclick="clearAllData()" class="w-full text-left px-4 py-3 hover:bg-gray-100 flex items-center gap-3 border-t">
+                            <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            <span>Очистити всі дані</span>
+                        </button>
+                        <div class="px-4 py-3 bg-gray-50 border-t">
+                            <div class="text-xs text-gray-500">Версія 1.0</div>
+                            <div class="text-xs text-gray-400 mt-1">TimelyX Sport © 2025</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Install Instruction -->
+            <div id="installInstruction" class="bg-blue-500 bg-opacity-20 rounded-2xl p-4 mb-4 border border-blue-400 border-opacity-30">
+                <div class="flex items-start gap-3">
+                    <div class="text-2xl">📱</div>
+                    <div class="flex-1">
+                        <div class="font-semibold mb-1">Встановіть як додаток!</div>
+                        <div class="text-sm opacity-90" id="installInstructionText">Завантаження...</div>
+                    </div>
+                    <button onclick="closeInstallInstruction()" class="text-white opacity-70 hover:opacity-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Time Display -->
+            <div class="text-center mb-6">
+                <div id="currentTime" class="text-5xl font-bold mb-2">00:00</div>
+                <div id="currentDate" class="text-lg opacity-80">Завантаження...</div>
+                <div id="dayType" class="mt-2 text-sm bg-white bg-opacity-20 rounded-full px-4 py-1 inline-block">
+                    💼 Будній день
+                </div>
+            </div>
+
+            <!-- Active Alarm -->
+            <div id="activeAlarm" class="hidden bg-red-500 bg-opacity-90 rounded-2xl p-6 mb-4 animate-pulse">
+                <div class="text-center mb-4">
+                    <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <div id="alarmTime" class="text-2xl font-bold">07:00</div>
+                    <div id="alarmTask" class="text-lg mt-2">Прокинутися</div>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="handleCompleteTask(true)" class="flex-1 bg-green-500 active:bg-green-700 text-white py-3 rounded-xl flex items-center justify-center gap-2 font-semibold transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Виконано
+                    </button>
+                    <button onclick="handleCompleteTask(false)" class="flex-1 bg-gray-700 active:bg-gray-900 text-white py-3 rounded-xl flex items-center justify-center gap-2 font-semibold transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Пропустити
+                    </button>
+                </div>
+            </div>
+
+            <!-- Training Mode -->
+            <div id="trainingMode" class="hidden bg-orange-500 bg-opacity-20 rounded-2xl p-6 mb-4">
+                <div class="text-center mb-4">
+                    <svg class="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                    </svg>
+                    <div id="trainingTimer" class="text-3xl font-bold mb-2">00:00</div>
+                    <div class="text-sm opacity-80">з 30:00</div>
+                    <div class="w-full bg-white bg-opacity-20 rounded-full h-2 mt-3">
+                        <div id="trainingProgress" class="bg-orange-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="trainingResult" class="hidden">
+                    <textarea id="resultInput" placeholder="Запишіть результат тренування..." class="w-full bg-white bg-opacity-10 text-white placeholder-gray-300 rounded-xl p-3 mb-3 resize-none" rows="3"></textarea>
+                    <button onclick="saveTrainingResult()" class="w-full bg-green-500 active:bg-green-700 text-white py-3 rounded-xl flex items-center justify-center gap-2 font-semibold transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                        </svg>
+                        Зберегти результат
+                    </button>
+                </div>
+            </div>
+
+            <!-- Start Training Button -->
+            <button id="startTrainingBtn" onclick="startTraining()" class="w-full bg-orange-500 active:bg-orange-700 text-white py-4 rounded-xl flex items-center justify-center gap-2 font-bold text-lg mb-4 transition shadow-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Почати тренування
+            </button>
+
+            <!-- Schedule -->
+            <div class="bg-white bg-opacity-10 rounded-2xl p-4 mb-4">
+                <h3 class="font-semibold mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    Розклад на сьогодні
+                </h3>
+                <div id="scheduleList" class="space-y-2"></div>
+            </div>
+
+            <!-- Show Logs Button -->
+            <button onclick="toggleLogs()" class="w-full bg-purple-500 active:bg-purple-700 text-white py-3 rounded-xl font-semibold transition shadow-lg">
+                <span id="logsButtonText">Показати логи тижня</span>
+            </button>
+        </div>
+
+        <!-- Logs Section -->
+        <div id="logsSection" class="hidden bg-white bg-opacity-10 backdrop-blur-lg rounded-3xl p-6 text-white shadow-2xl">
+            <h2 class="text-2xl font-bold mb-4">Логи за тиждень</h2>
+            <div id="logsList"></div>
+        </div>
+    </div>
+
+    <script>
+        let deferredPrompt = null;
+        let logs = [];
+        let activeAlarm = null;
+        let isTrainingMode = false;
+        let trainingTime = 0;
+        let trainingInterval = null;
+        let alarmTimeout = null;
+
+        // Detect device
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const isAndroid = /Android/.test(navigator.userAgent);
+        const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone) || 
+                                    window.matchMedia('(display-mode: standalone)').matches;
+
+        // Load logs from memory
+        try {
+            const savedLogs = window.timelyxLogs || [];
+            logs = savedLogs;
+        } catch (e) {
+            logs = [];
+        }
+
+        const weekdaySchedule = [
+            { time: '07:00', task: 'Прокинутися' },
+            { time: '07:10', task: 'Розім\'яти тіло' },
+            { time: '07:20', task: 'Віджатися 10 разів' },
+            { time: '20:00', task: 'Піти на тренування' }
+        ];
+
+        const weekendSchedule = [
+            { time: '08:00', task: 'Прокинутися' },
+            { time: '08:10', task: 'Розім\'ятися' },
+            { time: '08:20', task: 'Віджатися' },
+            { time: '20:00', task: 'Піти на тренування' }
+        ];
+
+        // Show install instructions
+        function showInstallInstructions() {
+            const instructionEl = document.getElementById('installInstructionText');
+            
+            if (isInStandaloneMode) {
+                document.getElementById('installInstruction').style.display = 'none';
+                return;
+            }
+
+            if (isIOS) {
+                instructionEl.innerHTML = 'Натисніть <svg class="inline w-4 h-4 mx-1" fill="currentColor" viewBox="0 0 24 24"><path d="M16 5l-1.42 1.42-1.59-1.59V16h-1.98V4.83L9.42 6.42 8 5l4-4 4 4zm4 5v11c0 1.1-.9 2-2 2H6c-1.11 0-2-.9-2-2V10c0-1.11.89-2 2-2h3v2H6v11h12V10h-3V8h3c1.1 0 2 .89 2 2z"/></svg> внизу і "Додати на Домашній екран"';
+                
+                // Show iOS banner after 3 seconds
+                setTimeout(() => {
+                    const banner = document.getElementById('iosInstallBanner');
+                    banner.classList.add('show');
+                }, 3000);
+            } else if (isAndroid) {
+                instructionEl.textContent = 'Натисніть меню (⋮) і "Додати на головний екран" або дочекайтесь підказки';
+            } else {
+                instructionEl.textContent = 'Відкрийте на мобільному пристрої для встановлення';
+            }
+        }
+
+        // PWA Install prompt (Android)
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show Android banner
+            setTimeout(() => {
+                const banner = document.getElementById('androidInstallBanner');
+                banner.classList.add('show');
+            }, 2000);
+        });
+
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            
+            if (outcome === 'accepted') {
+                console.log('App installed');
+            }
+            
+            deferredPrompt = null;
+            closeInstallBanner();
+        }
+
+        function closeInstallBanner() {
+            document.getElementById('androidInstallBanner').classList.remove('show');
+            document.getElementById('iosInstallBanner').classList.remove('show');
+        }
+
+        function closeInstallInstruction() {
+            document.getElementById('installInstruction').style.display = 'none';
+        }
+
+        // App installed
+        window.addEventListener('appinstalled', () => {
+            console.log('PWA installed');
+            document.getElementById('installInstruction').style.display = 'none';
+            closeInstallBanner();
+        });
+
+        function isWeekend(date) {
+            const day = date.getDay();
+            return day === 0 || day === 6;
+        }
+
+        function getSchedule() {
+            return isWeekend(new Date()) ? weekendSchedule : weekdaySchedule;
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+            const dateStr = now.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long' });
+            
+            document.getElementById('currentTime').textContent = timeStr;
+            document.getElementById('currentDate').textContent = dateStr;
+            document.getElementById('dayType').innerHTML = isWeekend(now) ? '🏖️ Вихідний день' : '💼 Будній день';
+
+            checkAlarms(timeStr);
+        }
+
+        function checkAlarms(currentTime) {
+            if (activeAlarm) return;
+
+            const schedule = getSchedule();
+            const matchingTask = schedule.find(item => item.time === currentTime);
+
+            if (matchingTask) {
+                activeAlarm = matchingTask;
+                showAlarm(matchingTask);
+                playAlarm();
+                
+                // Vibrate
+                if (navigator.vibrate) {
+                    navigator.vibrate([200, 100, 200, 100, 200]);
+                }
+
+                // Show notification if supported
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification('TimelyX Sport', {
+                        body: matchingTask.task,
+                        icon: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="192" height="192"%3E%3Crect fill="%231e3a8a" width="192" height="192"/%3E%3Ctext fill="%23fff" font-size="80" x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"%3E🏋️%3C/text%3E%3C/svg%3E',
+                        vibrate: [200, 100, 200]
+                    });
+                }
+            }
+        }
+
+        function showAlarm(task) {
+            document.getElementById('alarmTime').textContent = task.time;
+            document.getElementById('alarmTask').textContent = task.task;
+            document.getElementById('activeAlarm').classList.remove('hidden');
+        }
+
+        function playAlarm() {
+            const audio = document.getElementById('alarmSound');
+            audio.play().catch(() => {});
+            alarmTimeout = setTimeout(() => {
+                audio.pause();
+                audio.currentTime = 0;
+            }, 10000);
+        }
+
+        function handleCompleteTask(completed) {
+            if (activeAlarm) {
+                const log = {
+                    date: new Date().toLocaleDateString('uk-UA'),
+                    time: activeAlarm.time,
+                    task: activeAlarm.task,
+                    completed: completed,
+                    timestamp: new Date().toISOString()
+                };
+                logs.push(log);
+                window.timelyxLogs = logs;
+                
+                const audio = document.getElementById('alarmSound');
+                audio.pause();
+                audio.currentTime = 0;
+                clearTimeout(alarmTimeout);
+                
+                document.getElementById('activeAlarm').classList.add('hidden');
+                activeAlarm = null;
+
+                if (navigator.vibrate) {
+                    navigator.vibrate(100);
+                }
+            }
+        }
+
+        function startTraining() {
+            isTrainingMode = true;
+            trainingTime = 0;
+            document.getElementById('startTrainingBtn').classList.add('hidden');
+            document.getElementById('trainingMode').classList.remove('hidden');
+            
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+
+            // Keep screen awake
+            if ('wakeLock' in navigator) {
+                navigator.wakeLock.request('screen').catch(() => {});
+            }
+
+            trainingInterval = setInterval(() => {
+                trainingTime++;
+                updateTrainingDisplay();
+                
+                if (trainingTime >= 1800) {
+                    clearInterval(trainingInterval);
+                    document.getElementById('trainingResult').classList.remove('hidden');
+                    if (navigator.vibrate) {
+                        navigator.vibrate([200, 100, 200, 100, 200]);
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTrainingDisplay() {
+            const mins = Math.floor(trainingTime / 60);
+            const secs = trainingTime % 60;
+            const timeStr = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            document.getElementById('trainingTimer').textContent = timeStr;
+            
+            const progress = (trainingTime / 1800) * 100;
+            document.getElementById('trainingProgress').style.width = progress + '%';
+        }
+
+        function saveTrainingResult() {
+            const result = document.getElementById('resultInput').value;
+            const log = {
+                date: new Date().toLocaleDateString('uk-UA'),
+                time: new Date().toTimeString().slice(0, 5),
+                task: 'Тренування (30 хв)',
+                completed: true,
+                result: result,
+                timestamp: new Date().toISOString()
+            };
+            logs.push(log);
+            window.timelyxLogs = logs;
+            
+            isTrainingMode = false;
+            trainingTime = 0;
+            document.getElementById('trainingMode').classList.add('hidden');
+            document.getElementById('startTrainingBtn').classList.remove('hidden');
+            document.getElementById('trainingResult').classList.add('hidden');
+            document.getElementById('resultInput').value = '';
+
+            if (navigator.vibrate) {
+                navigator.vibrate(100);
+            }
+        }
+
+        function renderSchedule() {
+            const schedule = getSchedule();
+            const html = schedule.map(item => `
+                <div class="flex items-center justify-between bg-white bg-opacity-5 rounded-lg p-3">
+                    <span class="font-mono text-sm">${item.time}</span>
+                    <span class="text-sm">${item.task}</span>
+                </div>
+            `).join('');
+            document.getElementById('scheduleList').innerHTML = html;
+        }
+
+        function toggleLogs() {
+            const section = document.getElementById('logsSection');
+            const isHidden = section.classList.contains('hidden');
+            
+            if (isHidden) {
+                section.classList.remove('hidden');
+                document.getElementById('logsButtonText').textContent = 'Сховати логи';
+                renderLogs();
+            } else {
+                section.classList.add('hidden');
+                document.getElementById('logsButtonText').textContent = 'Показати логи тижня';
+            }
+        }
+
+        function renderLogs() {
+            const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+            const weekLogs = logs.filter(log => new Date(log.timestamp) >= weekAgo);
+
+            if (weekLogs.length === 0) {
+                document.getElementById('logsList').innerHTML = '<p class="text-center opacity-70">Логи відсутні</p>';
+                return;
+            }
+
+            const html = weekLogs.map(log => `
+                <div class="bg-white bg-opacity-5 rounded-xl p-4 mb-3">
+                    <div class="flex items-start justify-between mb-2">
+                        <div>
+                            <div class="font-semibold">${log.task}</div>
+                            <div class="text-sm opacity-70">${log.date} о ${log.time}</div>
+                        </div>
+                        ${log.completed ? `
+                            <svg class="w-6 h-6 text-green-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        ` : `
+                            <svg class="w-6 h-6 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        `}
+                    </div>
+                    ${log.result ? `
+                        <div class="text-sm bg-white bg-opacity-10 rounded-lg p-2 mt-2">
+                            ${log.result}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+
+            document.getElementById('logsList').innerHTML = html;
+        }
+
+        // Request notification permission
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        // Toggle menu
+        function toggleMenu() {
+            const menu = document.getElementById('menuDropdown');
+            menu.classList.toggle('hidden');
+            
+            if (navigator.vibrate) {
+                navigator.vibrate(10);
+            }
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('menuDropdown');
+            const menuButton = menu.previousElementSibling;
+            
+            if (!menu.contains(e.target) && !menuButton.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        // Show install help
+        function showInstallHelp() {
+            toggleMenu();
+            
+            let message = '';
+            if (isInStandaloneMode) {
+                message = '✅ Додаток вже встановлено!\n\nВін працює як звичайний застосунок на вашому пристрою.';
+            } else if (isIOS) {
+                message = '📱 Як встановити на iPhone/iPad:\n\n1. Натисніть кнопку "Поділитися" (⬆️) внизу Safari\n2. Прокрутіть вниз\n3. Виберіть "Додати на Домашній екран"\n4. Натисніть "Додати"\n\n✨ Додаток з\'явиться на вашому домашньому екрані!';
+            } else if (isAndroid) {
+                message = '📱 Як встановити на Android:\n\n1. Натисніть меню браузера (⋮)\n2. Виберіть "Додати на головний екран" або "Встановити додаток"\n3. Підтвердіть встановлення\n\n✨ Іконка з\'явиться на вашому домашньому екрані!';
+            } else {
+                message = '💻 Як встановити:\n\nВідкрийте цей сайт на мобільному пристрої (телефоні або планшеті) для встановлення як додаток.';
+            }
+            
+            alert(message);
+        }
+
+        // Clear all data
+        function clearAllData() {
+            toggleMenu();
+            
+            if (confirm('⚠️ Ви впевнені?\n\nЦе видалить усі логи тренувань і завдань. Цю дію неможливо скасувати.')) {
+                logs = [];
+                window.timelyxLogs = [];
+                renderLogs();
+                
+                if (navigator.vibrate) {
+                    navigator.vibrate([100, 50, 100]);
+                }
+                
+                alert('✅ Всі дані успішно очищено!');
+            }
+        }
+
+        // Initialize
+        showInstallInstructions();
+        updateTime();
+        renderSchedule();
+        setInterval(updateTime, 1000);
+        
+        // Request notifications after 5 seconds
+        setTimeout(requestNotificationPermission, 5000);
+    </script>
+</body>
+</html>
